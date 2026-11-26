@@ -43,33 +43,32 @@ jobs:
 
       - name: Refresh the public chain list
         id: refresh
+        env:
+          VERIFIER_SYNC_TOKEN: ${{ secrets.VERIFIER_SYNC_TOKEN }}
         run: |
           set -euo pipefail
 
+          token=$(printf '%s' "${VERIFIER_SYNC_TOKEN:-}" | tr -d '\r\n' | xargs)
+          curl_headers=(-H 'accept: application/json')
+          if [ -n "$token" ]; then
+            curl_headers+=(-H "x-verifier-sync: $token")
+          else
+            echo "::warning::VERIFIER_SYNC_TOKEN is empty; requesting without the Cloudflare bypass header"
+          fi
+
           code=$(curl -sS -o /dev/null -w '%{http_code}\n' --max-time 20 --retry 2 --retry-delay 3 \
-            -H 'accept: application/json' "$CRASHTOP_BASE/api/fair/chain" 2>/dev/null | tail -n 1 || true)
+            "${curl_headers[@]}" "$CRASHTOP_BASE/api/fair/chain" 2>/dev/null | tail -n 1 || true)
           code=${code:-000}
           echo "GET $CRASHTOP_BASE/api/fair/chain -> $code"
 
-          if [ "$code" = "403" ]; then
-            echo "::warning::crashtop.com answered 403 (pre-launch/WAF lock); skipping the refresh and publishing the committed chains.js"
-            echo "refreshed=false" >> "$GITHUB_OUTPUT"
-            echo "status=waf-403" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           if [ "${code:0:1}" != "2" ]; then
-            echo "::error::crashtop.com answered HTTP $code for /api/fair/chain"
+            echo "::error::crashtop.com answered HTTP $code for /api/fair/chain (check Cloudflare WAF rule and VERIFIER_SYNC_TOKEN)"
             exit 1
           fi
 
-          if ! output=$(node tools/export.mjs --base "$CRASHTOP_BASE" 2>&1); then
+          if ! output=$(VERIFIER_SYNC_TOKEN="$token" node tools/export.mjs --base "$CRASHTOP_BASE" 2>&1); then
             printf '%s\n' "$output"
-            if printf '%s' "$output" | grep -q 'HTTP 403'; then
-              echo "::warning::the export hit a 403 mid-run; keeping the committed chains.js"
-              echo "refreshed=false" >> "$GITHUB_OUTPUT"
-              echo "status=waf-403" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
+            echo "::error::tools/export.mjs failed while refreshing chains.js"
             exit 1
           fi
           printf '%s\n' "$output"
