@@ -47,13 +47,16 @@ if (origin.protocol !== 'https:' && !(origin.protocol === 'http:' && local)) {
 
 const limit = Math.min(Math.max(Number(arg('limit', '20')) || 20, 1), 100);
 const outPath = path.resolve(repo, arg('out', 'chains.js'));
+const syncToken = String(process.env.VERIFIER_SYNC_TOKEN || '').trim();
 
 const HEX64 = /^[0-9a-f]{64}$/;
 
 async function get(pathname) {
   const url = new URL(pathname, origin);
+  const headers = { accept: 'application/json' };
+  if (syncToken) headers['x-verifier-sync'] = syncToken;
   const res = await fetch(url, {
-    headers: { accept: 'application/json' },
+    headers,
     redirect: 'error',
     signal: AbortSignal.timeout(15000)
   });
