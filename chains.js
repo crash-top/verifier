@@ -109,5 +109,14 @@ self.CT_CHAINS = [
     "length": 30000,
     "committedAt": "2026-11-25T12:05:25.740Z",
     "firstRound": 90001
+  },
+  {
+    "id": 214,
+    "terminalHash": "a4ae523f50f4ed1d28d69e34e74066dc2e620a018ee830a5688237866da3b698",
+    "salt": "000000000000000000001d676728fd51194711ff86ed224d6b0fea1faf60995d",
+    "saltHeight": 978672,
+    "length": 30000,
+    "committedAt": "2026-12-03T23:07:40.538Z",
+    "firstRound": 120001
   }
 ];
