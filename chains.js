@@ -135,6 +135,6 @@ self.CT_CHAINS = [
     "saltHeight": 980973,
     "length": 30000,
     "committedAt": "2026-12-20T19:29:37.832Z",
-    "firstRound": null
+    "firstRound": 180001
   }
 ];
