@@ -6,9 +6,9 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Every 60 minutes, away from the top of the hour, when GitHub delays or drops scheduled
-    # runs. The game starts a new chain about two hours after committing it, so this list has
-    # to be refreshed well inside that window or the first rounds of a chain cannot verify.
+    # Every hour, away from the top of the hour, when GitHub delays or drops scheduled runs.
+    # The game commits each chain about a day ahead (FAIR_PREPARE_LEAD_MS=86400000), so a few
+    # late or dropped runs do not leave a new chain unpublished.
     - cron: '17 * * * *'
 
 permissions:
@@ -114,10 +114,12 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          for file in index.html styles.css app.js verify.js worker.js chains.js; do
+          for file in index.html styles.css app.js certificate.js qr.js verify.js worker.js chains.js logo.svg; do
             test -f "$file" || { echo "missing $file" >&2; exit 1; }
             cp "$file" _site/
           done
+          test -d fonts || { echo "missing fonts/" >&2; exit 1; }
+          cp -r fonts _site/fonts
           : > _site/.nojekyll
           echo "Site contents:" && ls -la _site
 
