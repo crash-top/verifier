@@ -157,6 +157,9 @@ seed-shaped fields.
 | ----------------------------- | ------------------------------------------------------------------------ |
 | `index.html`                  | The page. CSP locks it to same-origin scripts, no network.               |
 | `styles.css`                  | Presentation.                                                            |
+| `certificate.js`              | Draws the landscape of rounds, the seal and the QR code; checks nothing. |
+| `qr.js`                       | qrcode-generator 2.x by Kazuhiko Arase, MIT licence, unmodified.         |
+| `logo.svg`, `fonts/`          | Self-hosted logo and typefaces, with their licences.                     |
 | `verify.js`                   | SHA-256, HMAC-SHA256, crash-point math, chain replay. No dependencies.   |
 | `worker.js`                   | Runs the replay off the render thread and reports progress.              |
 | `app.js`                      | Form, shared link, rendering. Text nodes only.                           |

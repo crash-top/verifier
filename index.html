@@ -5,232 +5,192 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#101112" />
     <title>CrashTop round verifier</title>
     <meta
       name="description"
-      content="Check a CrashTop round hash against the published hash chain and replay the results in your browser."
+      content="Check a CrashTop round hash against the published hash chain and get a certificate anyone can check again."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CrashTop" />
     <meta property="og:title" content="CrashTop round verifier" />
     <meta
       property="og:description"
-      content="Check a CrashTop round hash against the published hash chain and replay the results in your browser."
+      content="Check a CrashTop round hash against the published hash chain and get a certificate anyone can check again."
     />
     <meta property="og:url" content="https://crash-top.github.io/verifier/" />
     <link rel="canonical" href="https://crash-top.github.io/verifier/" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="styles.css?v=2" />
   </head>
   <body>
-    <main class="wrap">
-      <header class="head">
-        <div class="brand">
-          <span class="mark" aria-hidden="true"></span>
-          <h1>CrashTop round verifier</h1>
-        </div>
-        <p class="lede">
-          Every round publishes a hash before betting closes and reveals its
-          server seed after the bust. This page rebuilds the hash chain from
-          that hash and replays the results, entirely in your browser. It has no
-          database, no login, and no connection to the game server.
-        </p>
-      </header>
+    <header class="top">
+      <h1>Round verifier</h1>
+      <nav aria-label="Site">
+        <a href="https://crashtop.com">Play</a>
+        <a href="https://help.crashtop.com">Help</a>
+        <a href="https://github.com/crash-top/verifier">Source code</a>
+      </nav>
+    </header>
 
-      <section class="card steps">
-        <h2>How to check a round</h2>
-        <ol>
-          <li>
-            Open <strong>Round info</strong> in the game and copy the round hash
-            and the round number.
-          </li>
-          <li>
-            Paste them below, or press <strong>Verify hash</strong> in the game
-            — it opens this page already filled in.
-          </li>
-          <li>
-            Compare the rows with the results the game showed. A green verdict
-            means the hash walks back to the chain anchor that was published
-            before the chain was used.
-          </li>
-        </ol>
-      </section>
+    <main>
+      <article id="sheet" class="card" data-state="blank" tabindex="-1" aria-labelledby="title">
+        <div class="face">
+          <p class="issuer"><img src="logo.svg" alt="" width="36" height="36" />CrashTop</p>
+          <h2 id="title">Verify a round</h2>
+          <p id="lead" class="lead"></p>
+          <p id="value" class="value" hidden></p>
+          <p id="after" class="after" hidden></p>
+          <ul id="faults" class="faults" hidden></ul>
 
-      <form id="form" class="card" novalidate>
-        <div class="grid">
-          <label class="field span-2">
-            <span>Round hash</span>
-            <input
-              id="hash"
-              type="text"
-              maxlength="72"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="64 hexadecimal characters"
-              aria-describedby="hashHint"
-            />
-            <small id="hashHint"
-              >The hash shown for the round. It is the commitment to the server
-              seed.</small
-            >
-          </label>
-
-          <label class="field">
-            <span>Round number</span>
-            <input
-              id="round"
-              type="number"
-              min="1"
-              step="1"
-              inputmode="numeric"
-              placeholder="e.g. 10523"
-            />
-          </label>
-
-          <label class="field">
-            <span>Rows</span>
-            <input
-              id="rows"
-              type="number"
-              min="1"
-              max="50"
-              step="1"
-              inputmode="numeric"
-              value="10"
-            />
-          </label>
-
-          <label class="field">
-            <span>Chain</span>
-            <select id="chain">
-              <option value="">Detect automatically</option>
-            </select>
-          </label>
-
-          <label class="field span-2">
-            <span>Server seed (revealed, optional)</span>
-            <input
-              id="seed"
-              type="text"
-              maxlength="72"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="Adds the round's own result to the table"
-            />
-            <small
-              >The game shows this seed after the round ends. Without it the
-              table starts one round earlier.</small
-            >
-          </label>
-        </div>
-
-        <details class="advanced">
-          <summary>Advanced — chain not listed above</summary>
-          <div class="grid">
-            <label class="field span-2">
-              <span>Chain salt</span>
-              <input
-                id="salt"
-                type="text"
-                maxlength="72"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Bitcoin block hash used by the chain"
-              />
-            </label>
-            <label class="field span-2">
-              <span>Chain anchor</span>
-              <input
-                id="terminal"
-                type="text"
-                maxlength="72"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Published terminal hash of the chain"
-              />
-            </label>
+          <div id="foil" class="foil" aria-hidden="true" hidden>
+            <span class="foil-sheet"></span>
+            <span class="foil-core"></span>
+            <svg id="sealLines"></svg>
           </div>
-        </details>
 
-        <div class="actions">
-          <button id="run" class="primary" type="submit">Verify</button>
-          <button id="reset" class="ghost" type="button">Clear</button>
-          <span
-            id="status"
-            class="status"
-            role="status"
-            aria-live="polite"
-          ></span>
+          <form id="form" novalidate>
+            <div class="grid">
+              <div class="field">
+                <label for="round">Round number</label>
+                <input id="round" type="text" inputmode="numeric" maxlength="16" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="shown">Crashed at <i>optional</i></label>
+                <input id="shown" type="text" inputmode="decimal" maxlength="20" autocomplete="off" />
+              </div>
+              <div class="field wide">
+                <label for="hash">Round hash</label>
+                <textarea id="hash" rows="1" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+              </div>
+              <div class="field wide">
+                <label for="seed">Server seed <i>needed for the seal, shown after the round ends</i></label>
+                <textarea id="seed" rows="1" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+              </div>
+            </div>
+
+            <details class="more">
+              <summary>More options</summary>
+              <div class="grid">
+                <div class="field">
+                  <label for="chain">Chain</label>
+                  <select id="chain">
+                    <option value="">Detect automatically</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rows">Rounds to replay</label>
+                  <input id="rows" type="number" min="1" max="50" step="1" inputmode="numeric" value="10" />
+                </div>
+                <div class="field wide">
+                  <label for="salt">Chain salt <i>only for a chain that is not in the list</i></label>
+                  <textarea id="salt" rows="1" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+                </div>
+                <div class="field wide">
+                  <label for="terminal">Chain anchor <i>only for a chain that is not in the list</i></label>
+                  <textarea id="terminal" rows="1" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </details>
+
+            <div class="actions">
+              <button id="run" class="solid" type="submit">Verify round</button>
+              <button id="clear" class="bare" type="button">Clear</button>
+            </div>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <noscript>
+              <p class="status is-bad">This page does its checking with JavaScript, which is turned off in your browser.</p>
+            </noscript>
+          </form>
+
         </div>
-      </form>
 
-      <section
-        id="verdict"
-        class="card verdict"
-        hidden
-        aria-live="polite"
-      ></section>
+        <canvas id="landscape" class="landscape" aria-hidden="true"></canvas>
 
-      <section id="details" class="card details" hidden>
-        <h2>Round data</h2>
-        <dl id="facts" class="facts"></dl>
-        <ul id="checks" class="checks"></ul>
-        <ul id="notes" class="notes"></ul>
-      </section>
-
-      <section id="results" class="card" hidden>
-        <div class="card-head">
-          <h2>Replayed rounds</h2>
-          <span id="rowCount" class="muted"></span>
+        <div id="printed" class="printed" hidden>
+          <p id="caption" class="caption"></p>
+          <p id="hashLine" class="hash-line"></p>
+          <div id="foot" class="foot">
+            <dl id="signatures" class="signatures"></dl>
+            <figure class="scan">
+              <figcaption>Scan to check it yourself</figcaption>
+              <svg id="qr" role="img" aria-label="QR code that opens this check"></svg>
+            </figure>
+          </div>
         </div>
-        <div class="table-scroll">
+      </article>
+
+      <div id="after-actions" class="after-actions" hidden>
+        <button id="another" class="solid" type="button">Check another round</button>
+        <button id="edit" class="bare" type="button">Edit these values</button>
+        <button id="print" class="bare" type="button">Print or save as PDF</button>
+      </div>
+
+      <div id="stub" class="stub" hidden>
+        <div class="halves">
+          <section aria-labelledby="checksTitle">
+            <h3 id="checksTitle">Checks</h3>
+            <ul id="checks" class="checks"></ul>
+            <ul id="notes" class="notes"></ul>
+          </section>
+          <section aria-labelledby="factsTitle">
+            <h3 id="factsTitle">Evidence</h3>
+            <dl id="facts" class="facts"></dl>
+          </section>
+        </div>
+        <section id="results" aria-labelledby="resultsTitle">
+          <h3 id="resultsTitle">Replayed rounds</h3>
           <table>
             <thead>
               <tr>
                 <th scope="col">Round</th>
-                <th scope="col">Hash</th>
                 <th scope="col" class="num">Result</th>
-                <th scope="col" class="num">Chain index</th>
+                <th scope="col">Hash</th>
+                <th scope="col" class="num">Index</th>
               </tr>
             </thead>
             <tbody id="rowBody"></tbody>
           </table>
+        </section>
+      </div>
+
+      <section class="about">
+        <div>
+          <h2>What the seal means</h2>
+          <p>
+            The seed produces the hash the game showed, the seed produces the
+            result, and the round is a link in a chain whose anchor is in the
+            published list. Your browser did the work. Nothing was sent
+            anywhere.
+          </p>
+        </div>
+        <div>
+          <h2>What it cannot prove</h2>
+          <p>
+            When an anchor was first made public. Compare it with the anchor
+            you saw before the chain began, or with the dated history of the
+            <a href="https://github.com/crash-top/verifier/commits/main/chains.js">published list</a>.
+          </p>
+        </div>
+        <div>
+          <h2>Never trust a picture of one</h2>
+          <p>
+            A certificate can be drawn by anyone. Scan its code and read the
+            address: the official verifier is always at
+            <a class="address" href="https://crash-top.github.io/verifier/">crash-top.github.io/verifier</a>.
+          </p>
         </div>
       </section>
-
-      <footer class="foot">
-        <p>
-          Static page. Nothing is sent anywhere: the hash, the seed and the
-          chain table are processed locally, and the only network request is the
-          one that loaded this file.
-        </p>
-        <p class="muted">
-          A hash proves the round was committed before it ran. The chain anchor
-          proves the round belongs to a chain that was committed before its
-          first round; compare it with the anchor the game published earlier.
-        </p>
-        <p class="muted">
-          This is the official verifier, always at
-          <a href="https://crash-top.github.io/verifier/"
-            >crash-top.github.io/verifier</a
-          >. A copy of this page can be changed to answer whatever it likes, so
-          check the address in the browser bar or open it from the game.
-        </p>
-        <p>
-          <a href="https://crashtop.com">CrashTop</a> ·
-          <a href="https://help.crashtop.com">Help and guides</a> ·
-          <a href="https://github.com/crash-top/verifier">Source code</a>
-        </p>
-      </footer>
     </main>
 
     <script src="chains.js"></script>
-    <script src="verify.js"></script>
-    <script src="app.js"></script>
+    <script src="verify.js?v=2"></script>
+    <script src="qr.js?v=2"></script>
+    <script src="certificate.js?v=2"></script>
+    <script src="app.js?v=2"></script>
   </body>
 </html>

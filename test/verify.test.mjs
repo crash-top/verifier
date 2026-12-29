@@ -327,3 +327,21 @@ test('every id in the page is unique and every lookup resolves', () => {
     assert.ok(seen.has(id), 'app.js looks up #' + id + ', which index.html does not define');
   }
 });
+
+test('every file the page asks for exists and is published by the workflow', () => {
+  const read = (file) => fs.readFileSync(path.join(repo, file), 'utf8');
+  const wanted = new Set();
+  for (const match of read('index.html').matchAll(/(?:src|href)="([^":#]+)"/g)) wanted.add(match[1].split('?')[0]);
+  for (const match of read('styles.css').matchAll(/url\("([^"]+)"\)/g)) wanted.add(match[1].split('?')[0]);
+  for (const match of read('app.js').matchAll(/new Worker\('([^']+)'\)/g)) wanted.add(match[1].split('?')[0]);
+  assert.ok(wanted.has('worker.js') && wanted.has('styles.css'));
+
+  const workflow = read('.github/workflows/pages.yml');
+  for (const file of wanted) {
+    assert.ok(fs.existsSync(path.join(repo, file)), file + ' is missing');
+    const published = file.startsWith('fonts/')
+      ? workflow.includes('cp -r fonts _site/fonts')
+      : new RegExp('for file in [^;]*\\b' + file.replace('.', '\\.') + '\\b').test(workflow);
+    assert.ok(published, file + ' is not copied to the site');
+  }
+});
