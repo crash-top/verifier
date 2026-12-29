@@ -241,6 +241,26 @@ test('an unknown hash is refused instead of guessed', () => {
   assert.match(report.fatal, /does not reach any published chain/);
 });
 
+test('a chain newer than the published list is pending, never a pass or a failure', () => {
+  const chain = buildChain(40);
+  const job = { hash: chain.hash(5), seed: chain.seed(5), round: 5000, chain: 8, chains: [chainEntry(buildChain(40))] };
+  const report = V.verifyRound(job);
+  assert.match(report.pending, /Chain #8 is not in the published list yet/);
+  assert.match(report.pending, /seed does hash/);
+  assert.equal(report.ok, undefined);
+  assert.equal(report.fatal, undefined);
+
+  const noSeed = V.verifyRound({ ...job, seed: '' });
+  assert.ok(noSeed.pending);
+  assert.doesNotMatch(noSeed.pending, /seed does hash/);
+
+  /* A forged seed, an unknown older chain and a list that never loaded all stay failures. */
+  assert.match(V.verifyRound({ ...job, seed: chain.seed(9) }).fatal, /does not reach/);
+  assert.match(V.verifyRound({ ...job, chain: 3 }).fatal, /does not reach/);
+  assert.match(V.verifyRound({ ...job, chain: null }).fatal, /does not reach/);
+  assert.match(V.verifyRound({ ...job, chains: [] }).fatal, /does not reach/);
+});
+
 test('a chain anchor in the past keeps working after a rollover', () => {
   const old = buildChain(400);
   const fresh = buildChain(400);
