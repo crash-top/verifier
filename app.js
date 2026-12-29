@@ -202,7 +202,6 @@
     faults.hidden = !faults.children.length;
 
     $('foot').hidden = !sealed;
-    $('print').hidden = !sealed;
     if (sealed) {
       renderSignatures(report, job);
       window.CTCertificate.qr($('qr'), address(job));
@@ -439,7 +438,6 @@
       showBlank();
       $('round').focus();
     });
-    $('print').addEventListener('click', function () { window.print(); });
 
     if (window.ResizeObserver) {
       var waiting = false;

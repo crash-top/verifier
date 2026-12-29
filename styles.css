@@ -188,7 +188,7 @@ td.index { color: var(--text-mute); }
 tr.is-subject td.round, tr.is-subject td.result { color: var(--orange); }
 tr.is-subject td.hash, tr.is-subject td.index { color: var(--text); }
 
-.about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 52px; padding: 72px 0; }
+.about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 52px; padding: 72px 0; }
 .about h2 { margin: 0 0 8px; font: 650 18px/1.25 var(--display); font-stretch: 110%; letter-spacing: -0.015em; }
 .about p { margin: 0; color: var(--text-mute); font-size: 15.5px; }
 .about a { color: var(--text); }
