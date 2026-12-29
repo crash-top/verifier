@@ -336,6 +336,28 @@
       }
     }
 
+    /* The game named a chain newer than every published one, so the list is behind the game.
+       That is not a failed check, and it is not a pass either: nothing here has compared the
+       round with an anchor. A seed that does not match its hash still fails below. */
+    if (!chain && (!seedBytes || commitmentOk)) {
+      var asked = Number(job.chain);
+      var newest = chains.reduce(function (max, entry) {
+        return entry.id != null && entry.id > max ? entry.id : max;
+      }, 0);
+      if (newest > 0 && Number.isSafeInteger(asked) && asked > newest) {
+        return {
+          pending:
+            "Chain #" +
+            asked +
+            " is not in the published list yet, so this round cannot be checked against its anchor. " +
+            "The list refreshes automatically; open this link again later." +
+            (seedBytes
+              ? " The revealed seed does hash to the published round hash."
+              : ""),
+        };
+      }
+    }
+
     if (!chain) {
       return {
         fatal:

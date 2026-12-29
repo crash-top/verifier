@@ -107,7 +107,10 @@
     hide('results');
 
     job.chains = CHAINS;
-    job.result = shared && shared.hash === job.hash ? shared.result : null;
+    var linked = shared && shared.hash === job.hash ? shared : null;
+    job.result = linked ? linked.result : null;
+    /* A chain missing from the list has no option to select, so its id comes from the link. */
+    if (job.chain == null && linked) job.chain = linked.chain;
 
     worker = new Worker('worker.js?v=1');
     worker.onmessage = function (event) {
@@ -141,6 +144,11 @@
       return;
     }
 
+    if (report.pending) {
+      showVerdict(null, 'Not published yet', report.pending);
+      return;
+    }
+
     lastReport = report;
     showVerdict(
       report.ok,
@@ -161,7 +169,8 @@
 
   function showVerdict(ok, title, message) {
     var box = $('verdict');
-    box.className = 'card verdict ' + (ok ? 'is-ok' : 'is-bad');
+    /* null is neither a pass nor a failure, so it takes neither colour. */
+    box.className = 'card verdict' + (ok == null ? '' : ok ? ' is-ok' : ' is-bad');
     box.replaceChildren(el('h2', null, title), el('p', null, message));
     box.hidden = false;
   }
@@ -260,9 +269,14 @@
         if (select.options[i].value === wanted) { select.value = wanted; break; }
       }
     }
-    if (params.result) {
-      var result = Number(params.result);
-      if (Number.isFinite(result)) shared = { hash: V.normHex(params.hash || ''), result: result };
+    if (params.hash) {
+      var result = params.result ? Number(params.result) : NaN;
+      var chainId = params.chain ? Number(params.chain) : NaN;
+      shared = {
+        hash: V.normHex(params.hash),
+        result: Number.isFinite(result) ? result : null,
+        chain: Number.isSafeInteger(chainId) && chainId > 0 ? chainId : null
+      };
     }
     return params;
   }
