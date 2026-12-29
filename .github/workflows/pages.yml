@@ -6,8 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Every six hours, on the hour (UTC). A new commitment is picked up within six hours.
-    - cron: '0 */6 * * *'
+    # Every 30 minutes, away from the top of the hour, when GitHub delays or drops scheduled
+    # runs. The game starts a new chain about two hours after committing it, so this list has
+    # to be refreshed well inside that window or the first rounds of a chain cannot verify.
+    - cron: '13,43 * * * *'
 
 permissions:
   contents: write
