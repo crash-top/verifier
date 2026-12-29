@@ -1,6 +1,6 @@
 /* Runs the chain walk away from the render thread. The page posts one job and the
    worker answers with progress frames and a single result frame. */
-importScripts('verify.js');
+importScripts('verify.js?v=2');
 
 self.onmessage = function (event) {
   var job = event.data || {};

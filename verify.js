@@ -370,7 +370,7 @@
       checks.push({
         ok: !!found,
         text: found
-          ? "Hashing this round back reaches the chain anchor that was published before the chain started."
+          ? "Hashing this round back reaches the anchor of its chain."
           : "Hashing this round back does not reach the selected chain anchor.",
       });
     } else {
